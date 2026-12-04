@@ -5,8 +5,10 @@ export function createDrawController(map) {
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    let activeColor = "#FF2900"
+    let activeColor = "#FF2900";
     drawPane.appendChild(canvas);
+
+    let lastPanPos = null;
 
     const state = {
         tool: "pan", // 'pan' | 'paint' | 'zone' | 'arrow'
@@ -39,31 +41,37 @@ export function createDrawController(map) {
                 else ctx.lineTo(cPt.x, cPt.y);
             });
 
-            ctx.strokeStyle =  shape.color || activeColor;
-            ctx.lineWidth = 4;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
-            ctx.stroke();
+
             ctx.save();
             ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
             ctx.shadowBlur = 8;
-            ctx.strokeStyle = shape.color;
+            ctx.strokeStyle = shape.color || activeColor;
             ctx.lineWidth = 5;
             ctx.stroke();
             ctx.restore();
         }
     }
 
+    map._container.addEventListener("contextmenu", (e) => {
+        if (state.tool !== "pan" || lastPanPos !== null) {
+            e.preventDefault();
+        }
+    });
+
     function setTool(newTool) {
         state.tool = newTool;
-        const drawingActive = newTool !== "pan";
+        state.isDrawing = false;
+        state.currentShape = null;
+        lastPanPos = null;
 
-        if (drawingActive) {
-            map.dragging.disable();
-            drawPane.style.pointerEvents = "auto";
-        } else {
-            map.dragging.enable();
+        if (newTool === "pan") {
             drawPane.style.pointerEvents = "none";
+            map.dragging.enable();
+        } else {
+            drawPane.style.pointerEvents = "auto";
+            map.dragging.disable();
         }
     }
 
@@ -88,6 +96,17 @@ export function createDrawController(map) {
     canvas.addEventListener("mousedown", (e) => {
         if (state.tool === "pan") return;
 
+        // Oikea hiiren nappi -> panoroi karttaa suoraan
+        if (e.button === 2) {
+            state.isDrawing = false;
+            state.currentShape = null;
+            lastPanPos = { x: e.clientX, y: e.clientY };
+            return;
+        }
+
+        // Vain vasen hiiren nappi piirtää
+        if (e.button !== 0) return;
+
         const rect = canvas.getBoundingClientRect();
         const latlng = map.containerPointToLatLng([
             e.clientX - rect.left,
@@ -104,6 +123,14 @@ export function createDrawController(map) {
     });
 
     canvas.addEventListener("mousemove", (e) => {
+        if (lastPanPos !== null) {
+            const dx = e.clientX - lastPanPos.x;
+            const dy = e.clientY - lastPanPos.y;
+            lastPanPos = { x: e.clientX, y: e.clientY };
+            map.panBy([-dx, -dy], { animate: false });
+            return;
+        }
+
         if (!state.isDrawing || !state.currentShape) return;
 
         const rect = canvas.getBoundingClientRect();
@@ -116,9 +143,14 @@ export function createDrawController(map) {
         redraw();
     });
 
-    window.addEventListener("mouseup", () => {
-        state.isDrawing = false;
-        state.currentShape = null;
+    window.addEventListener("mouseup", (e) => {
+        if (e.button === 2) {
+            lastPanPos = null;
+        }
+        if (e.button === 0) {
+            state.isDrawing = false;
+            state.currentShape = null;
+        }
     });
 
     map.on("move zoom resize viewreset", resizeAndRedraw);
