@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NMP</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    html, body, #map {
+      height: 100%;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar" role="toolbar" aria-label="Tools">
+    <button id="toggleButton" type="button">Toggle Map</button>
+    <button id="resetButton" type="button">Reset Drawing</button>
+    <button id="paintButton" type="button">Paint Brush</button>
+    <button id="zoneButton" type="button">Zone Tool</button>
+    <button id="arrowButton" type="button">Arrow Tool</button>
+  </div>
+
+  <div id="map"></div>
+
+  <script type="module">
+    import { map } from "./js/map.js";
+    import { createDrawController } from "./js/draw.js";
+
+    const draw = createDrawController(map);
+
+    document.getElementById("toggleButton").addEventListener("click", () => {
+      draw.setTool("pan");
+    });
+    document.getElementById("resetButton").addEventListener("click", () => {
+      draw.clearShapes();
+    });
+    document.getElementById("paintButton").addEventListener("click", () => {
+      draw.setTool("paint");
+    });
+    document.getElementById("zoneButton").addEventListener("click", () => {
+      draw.setTool("zone");
+    });
+    document.getElementById("arrowButton").addEventListener("click", () => {
+      draw.setTool("arrow");
+    });
+  </script>
+</body>
+</html>
