@@ -1,6 +1,6 @@
 # NMP
 
-Vite-pohjainen kartta- ja piirustussovellus.
+Vite-pohjainen kartta- ja piirustussovellus. Ainakin keskeneräinen sellainen.
 
 ## Käyttöönotto
 
