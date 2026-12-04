@@ -5,6 +5,7 @@ export function createDrawController(map) {
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
+    let activeColor = "#FF2900"
     drawPane.appendChild(canvas);
 
     const state = {
@@ -38,11 +39,18 @@ export function createDrawController(map) {
                 else ctx.lineTo(cPt.x, cPt.y);
             });
 
-            ctx.strokeStyle = "#d9534f";
+            ctx.strokeStyle =  shape.color || activeColor;
             ctx.lineWidth = 4;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
             ctx.stroke();
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+            ctx.shadowBlur = 8;
+            ctx.strokeStyle = shape.color;
+            ctx.lineWidth = 5;
+            ctx.stroke();
+            ctx.restore();
         }
     }
 
@@ -65,6 +73,18 @@ export function createDrawController(map) {
         redraw();
     }
 
+    function setColor(colorName) {
+        const colors = {
+            blue: "#0051FF",
+            red: "#FF2900",
+            yellow: "#F2FF00",
+            green: "#00ff00"
+        };
+        if (colors[colorName]) {
+            activeColor = colors[colorName];
+        }
+    }
+
     canvas.addEventListener("mousedown", (e) => {
         if (state.tool === "pan") return;
 
@@ -77,6 +97,7 @@ export function createDrawController(map) {
         state.isDrawing = true;
         state.currentShape = {
             type: state.tool,
+            color: activeColor,
             points: [{ lat: latlng.lat, lng: latlng.lng }]
         };
         state.shapes.push(state.currentShape);
@@ -105,6 +126,7 @@ export function createDrawController(map) {
 
     return {
         setTool,
+        setColor,
         clearShapes,
         redraw,
         getShapes: () => state.shapes
