@@ -1,3 +1,18 @@
+/**
+ * Creates the drawing overlay and its event handlers for a Leaflet map.
+ *
+ * Shapes are stored as geographic points (latitude and longitude), allowing the
+ * canvas to be redrawn at the correct screen position whenever the map moves.
+ *
+ * @param {import("leaflet").Map} map Leaflet map instance that receives drawings.
+ * @returns {{
+ *   setTool: (toolName: "pan"|"paint"|"zone"|"arrow") => void,
+ *   setColor: (colorName: "blue"|"red"|"green"|"yellow") => void,
+ *   clearShapes: () => void,
+ *   redraw: () => void,
+ *   getShapes: () => Array<{type: string, color: string, points: Array<{lat: number, lng: number}>}>
+ * }} Drawing controller public API.
+ */
 export function createDrawController(map) {
     const drawPane = map.getPane("DrawPane") || map.createPane("DrawPane");
     drawPane.style.zIndex = 450;
@@ -11,12 +26,14 @@ export function createDrawController(map) {
     let lastPanPos = null;
 
     const state = {
-        tool: "pan", // 'pan' | 'paint' | 'zone' | 'arrow'
+        /** @type {"pan"|"paint"|"zone"|"arrow"} */
+        tool: "pan",
         isDrawing: false,
         shapes: [],
         currentShape: null
     };
 
+    /** Resizes the canvas to the map viewport and redraws all stored shapes. */
     function resizeAndRedraw() {
         const size = map.getSize();
         canvas.width = size.x;
@@ -27,6 +44,7 @@ export function createDrawController(map) {
         redraw();
     }
 
+    /** Clears and redraws every shape in the current map view. */
     function redraw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -66,6 +84,11 @@ export function createDrawController(map) {
         }
     });
 
+    /**
+     * Changes the active interaction mode.
+     * Drawing modes disable Leaflet dragging; pan mode enables it.
+     * @param {"pan"|"paint"|"zone"|"arrow"} newTool
+     */
     function setTool(newTool) {
         state.tool = newTool;
         state.isDrawing = false;
@@ -81,12 +104,17 @@ export function createDrawController(map) {
         }
     }
 
+    /** Removes every drawn shape and redraws the empty canvas. */
     function clearShapes() {
         state.shapes = [];
         state.currentShape = null;
         redraw();
     }
 
+    /**
+     * Selects a drawing color by its public color name.
+     * @param {"blue"|"red"|"green"|"yellow"} colorName
+     */
     function setColor(colorName) {
         const colors = {
             blue: "#0051FF",
@@ -171,6 +199,12 @@ export function createDrawController(map) {
     };
 }
 
+/**
+ * Draws a frontline as a line with evenly spaced triangular markers.
+ * @param {CanvasRenderingContext2D} ctx Canvas drawing context.
+ * @param {Array<{x: number, y: number}>} pts Container-space points.
+ * @param {string} color Stroke and marker fill color.
+ */
 function drawFrontline(ctx, pts, color) {
     if (pts.length < 2) return;
 

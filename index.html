@@ -13,6 +13,7 @@
   </style>
 </head>
 <body>
+  <!-- Drawing mode controls. The active mode is managed by createDrawController. -->
   <div class="toolbar" role="toolbar" aria-label="Tools">
     <button id="toggleButton" type="button">Toggle Map</button>
     <button id="resetButton" type="button">Reset Drawing</button>
@@ -23,6 +24,7 @@
 
   <div id="map"></div>
 
+  <!-- Shape color controls for the next stroke or zone. -->
   <div class="colorselector" role="colorselector" aria-label="Colors">
     <button id="blueButton" type="button">Blue</button>
     <button id="redButton" type="button">Red</button>
@@ -30,6 +32,7 @@
     <button id="yellowButton" type="button">Yellow</button>
   </div>
 <script type="module">
+    // Initialize the Leaflet map and connect it to the canvas drawing controller.
     import { map } from "./js/map.js";
     import { createDrawController } from "./js/draw.js";
 

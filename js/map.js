@@ -1,17 +1,17 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Maanmittauslaitoksen API-avain
+// Maanmittauslaitos WMTS authentication key loaded from Vite environment variables.
 const apiKey = import.meta.env.VITE_MML_API_KEY;
 
 if (!apiKey) {
     throw new Error('MML API-avain puuttuu .env-tiedostosta!');
 }
 
-// Luodaan kartta Hyrylän alueelle
+// Create the map and center it on the Hyryla area in Finland.
 export const map = L.map('map').setView([60.402, 25.025], 13);
 
-// MML Maastokartta WMTS
+// Add MML's Finnish topographic map tile layer using WGS84/Pseudo-Mercator.
 const maastokartta = L.tileLayer(
     `https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key=${encodeURIComponent(apiKey)}`,
     {
