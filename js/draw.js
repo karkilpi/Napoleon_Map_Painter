@@ -1,5 +1,5 @@
 export function createDrawController(map) {
-    const drawPane = map.createPane("DrawPane");
+    const drawPane = map.getPane("DrawPane") || map.createPane("DrawPane");
     drawPane.style.zIndex = 450;
     drawPane.style.pointerEvents = "none";
 
@@ -33,24 +33,30 @@ export function createDrawController(map) {
         for (const shape of state.shapes) {
             if (shape.points.length < 2) continue;
 
-            ctx.beginPath();
-            shape.points.forEach((pt, i) => {
+            const strokeColor = shape.color || activeColor;
+            const pts = shape.points.map((pt) => {
                 const layerPt = map.latLngToLayerPoint([pt.lat, pt.lng]);
-                const cPt = map.layerPointToContainerPoint(layerPt);
-                if (i === 0) ctx.moveTo(cPt.x, cPt.y);
-                else ctx.lineTo(cPt.x, cPt.y);
+                return map.layerPointToContainerPoint(layerPt);
             });
 
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-
-            ctx.save();
-            ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
-            ctx.shadowBlur = 8;
-            ctx.strokeStyle = shape.color || activeColor;
-            ctx.lineWidth = 5;
-            ctx.stroke();
-            ctx.restore();
+            if (shape.type === "zone") {
+                drawFrontline(ctx, pts, strokeColor);
+            } else {
+                ctx.save();
+                ctx.beginPath();
+                pts.forEach((p, i) => {
+                    if (i === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+                ctx.shadowBlur = 8;
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = 5;
+                ctx.stroke();
+                ctx.restore();
+            }
         }
     }
 
@@ -163,4 +169,76 @@ export function createDrawController(map) {
         redraw,
         getShapes: () => state.shapes
     };
+}
+
+function drawFrontline(ctx, pts, color) {
+    if (pts.length < 2) return;
+
+    const step = 18;
+    const spikeLen = 8;
+    const halfWidth = 5;
+
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+        if(i===0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+    });
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+    ctx.shadowBlur = 8;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.restore();
+
+    let carry = step / 2;
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 5;
+
+    for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const segLen = Math.hypot(dx, dy);
+
+        if (segLen < 0.001) continue;
+
+        const tx = dx / segLen;
+        const ty = dy / segLen;
+        const nx = -ty;
+        const ny = tx;
+
+        let dist = carry;
+        while (dist <= segLen) {
+            const t = dist / segLen;
+            const mx = a.x + dx * t;
+            const my = a.y + dy * t;
+
+            const tipX = mx + nx * spikeLen;
+            const tipY = my + ny * spikeLen;
+            const leftX = mx - tx * halfWidth;
+            const leftY = my - ty * halfWidth;
+            const rightX = mx + tx * halfWidth;
+            const rightY = my + ty * halfWidth;
+
+            ctx.beginPath();
+            ctx.moveTo(leftX, leftY);
+            ctx.lineTo(tipX, tipY);
+            ctx.lineTo(rightX, rightY);
+            ctx.closePath();
+            ctx.fill();
+
+            dist += step;
+        }
+
+        carry = dist - segLen;
+    }
+
+    ctx.restore();
 }
