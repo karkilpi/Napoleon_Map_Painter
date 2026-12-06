@@ -1,28 +1,30 @@
 # NMP
 
-Vite-pohjainen kartta- ja piirustussovellus. Ainakin keskeneräinen sellainen.
+Vite-based map- and planning software. Currently work in progress. Only finnish map possible as of now, since data is got from Maanmittauslaitos (MML)
 
-## Käyttöönotto
+Adding arrow tool soon. Other features are in planning stages, such as map exporting.
 
-1. Asenna riippuvuudet:
+## How to begin
+
+1. Install dependecies:
    ```bash
    npm install
    ```
-2. Kopioi `.env.example` nimelle `.env` ja lisää Maanmittauslaitoksen WMTS API-avain:
+2. Copy `.env.example` nimelle `.env` and add MML WMTS API-key:
    ```text
-   VITE_MML_API_KEY=sinun-avain
+   VITE_MML_API_KEY=your-key
    ```
-3. Käynnistä kehityspalvelin:
+3. Boot dev server:
    ```bash
    npm run dev
    ```
 
-Tuotantoversio voidaan rakentaa komennolla `npm run build`.
+Release version can be built with `npm run build`.
 
-## Lisenssi
+## License
 
-Tämän projektin lähdekoodille ei ole valittu lisenssiä. Kaikki oikeudet pidätetään,
-ellei omistaja myöhemmin erikseen toisin määritä.
+Source code of this project currently doesn't have a license. All rights reserved, 
+unless the owner doesn't later say otherwise.
 
-Maanmittauslaitoksen kartta-aineisto on erikseen lisensoitu
+Maanmittauslaitos' maps are licensed separately.
 [Creative Commons Attribution 4.0 -lisenssillä](https://creativecommons.org/licenses/by/4.0/).
