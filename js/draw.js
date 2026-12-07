@@ -58,8 +58,10 @@ export function createDrawController(map) {
             });
 
             if (shape.type === "zone") {
-                drawFrontline(ctx, pts, strokeColor);
-            } else {
+                drawFrontline(ctx, pts, strokeColor);    
+            } else if (shape.type === "arrow") {
+                drawArrow(ctx, pts, strokeColor);
+            } else { // Freehand paint
                 ctx.save();
                 ctx.beginPath();
                 pts.forEach((p, i) => {
@@ -273,6 +275,65 @@ function drawFrontline(ctx, pts, color) {
 
         carry = dist - segLen;
     }
+
+    ctx.restore();
+}
+
+/**
+ * Draws an arrow from the first point to the last point in the path.
+ * The line follows the endpoints, with a filled arrowhead at the last point.
+ * Paths shorter than 4 pixels or containing fewer than two points are ignored.
+ * @param {CanvasRenderingContext2D} ctx Canvas drawing context.
+ * @param {Array<{x: number, y: number}>} pts Container-space points defining the arrow.
+ * @param {string} color Stroke and arrowhead fill color.
+ */
+function drawArrow(ctx, pts, color) {
+    if (pts.length < 2) return;
+
+    const start = pts[0];
+    const end = pts[pts.length -1];
+
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 4) return;
+
+    const tx = dx / len;
+    const ty = dy / len;
+    const nx = -ty;
+    const ny = tx;
+
+    const headLen = Math.min(22, len*0.45);
+    const headHalfWidth = headLen * 0.55;
+
+    const baseX = end.x - tx * headLen;
+    const baseY = end.y - ty * headLen;
+
+    const leftX = baseX + nx * headHalfWidth;
+    const leftY = baseY + ny * headHalfWidth;
+    const rightX = baseX - nx * headHalfWidth;
+    const rightY = baseY - ny * headHalfWidth;
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+    ctx.shadowBlur = 8;
+
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(baseX, baseY);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(end.x, end.y);
+    ctx.lineTo(leftX, leftY);
+    ctx.lineTo(rightX, rightY);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
 
     ctx.restore();
 }
