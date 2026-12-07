@@ -2,7 +2,7 @@
 
 Vite-based map- and planning software. Currently work in progress. Only finnish map possible as of now, since data is got from Maanmittauslaitos (MML)
 
-Adding arrow tool soon. Other features are in planning stages, such as map exporting.
+There are features are in planning stages, such as map exporting.
 
 ## How to begin
 
